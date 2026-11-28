@@ -75,7 +75,7 @@ function dayDiff(a: Date, b: Date) {
 
 function getEventDateRange(page: PageObjectResponseEx, dateKeyName: string): { start: Date; end: Date } | null {
   const property = page.properties[dateKeyName]
-  if (!property || property.type !== 'date' || !property.date) {
+  if (property?.type !== 'date' || !property.date) {
     return null
   }
   const startStr = property.date.start

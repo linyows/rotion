@@ -29,7 +29,7 @@ const thisMonthDb = (() => {
     if (i >= ranges.length) return
     const p = page as PageObjectResponseEx
     const prop = p.properties.Date as { type: 'date'; date: { start: string; end: string | null; time_zone: string | null } } | undefined
-    if (!prop || prop.type !== 'date') return
+    if (prop?.type !== 'date') return
     const r = ranges[i]
     prop.date = { start: r.start, end: r.end ?? null, time_zone: null }
   })
