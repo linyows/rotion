@@ -27,7 +27,7 @@ function renderIcon(page: PageObjectResponseEx) {
 
 function renderTitle(page: PageObjectResponseEx, key: string) {
   const property = page.properties[key]
-  if (!property || property.type !== 'title') {
+  if (property?.type !== 'title') {
     return null
   }
   const text = property.title as unknown as RichTextItemResponse[]
