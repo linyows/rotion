@@ -7,3 +7,50 @@ Notion block type: `image` · Component: `ImageBlock`
 Drawn by `ImageBlock` through [`<Page>`](/components).
 
 <NotionPage id="f882184561d44eed89769bbfb867a6c7" lang="en" />
+
+## Classes for styling
+
+rotion adds classes to an image so that you can style it, and leaves the styles to you.
+
+### Aspect ratio
+
+The `<img>` gets a class from the size of the image:
+
+| Class | When |
+| --- | --- |
+| `rotion-image-ratio-landscape` | The image is wider than it is tall. |
+| `rotion-image-ratio-portrait` | The image is taller than it is wide, or square. |
+| `rotion-image-ratio-unknown` | The size of the image could not be read. |
+
+### Caption classes
+
+To decide in Notion how an image is shown, write `%%name%%` in its caption. The `.rotion-image` wrapper gets `rotion-image-opt-name`, and `%%name%%` is removed from the caption that is shown.
+
+A caption written in Notion as
+
+```text
+%%large%% A beach at sunset
+```
+
+is rendered as
+
+```html
+<div class="rotion-image rotion-image-opt-large">
+  <div class="rotion-image-area">
+    <img class="rotion-image-img rotion-image-ratio-landscape" src="..." alt="" />
+  </div>
+  <div class="rotion-image-caption">A beach at sunset</div>
+</div>
+```
+
+and can be styled with your own CSS:
+
+```css
+.rotion-image-opt-large .rotion-image-img {
+  width: 120%;
+}
+```
+
+- A name may contain letters, digits, `_` and `-`. Text such as `50%% off` is left as it is.
+- Several names can be given, such as `%%large%%%%rounded%%`.
+- Write the whole `%%name%%` with the same style. If only part of it is bold, for example, Notion splits it and it is not read as a class.

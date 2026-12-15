@@ -7,3 +7,50 @@ Notion のブロックタイプ: `image` · コンポーネント: `ImageBlock`
 [`<Page>`](/ja/components) の中で `ImageBlock` が描画します。
 
 <NotionPage id="f882184561d44eed89769bbfb867a6c7" lang="ja" />
+
+## スタイル用のclass
+
+rotion は画像にスタイル用のclassを付けます。スタイルそのものは利用する側で書きます。
+
+### 縦横比
+
+画像のサイズに応じて、`<img>` に次のclassが付きます。
+
+| class | 条件 |
+| --- | --- |
+| `rotion-image-ratio-landscape` | 横長の画像 |
+| `rotion-image-ratio-portrait` | 縦長、または正方形の画像 |
+| `rotion-image-ratio-unknown` | 画像のサイズが取得できなかった場合 |
+
+### captionでのclass指定
+
+画像の見せ方を Notion 側で決めたいときは、caption に `%%名前%%` と書きます。`.rotion-image` に `rotion-image-opt-名前` が付き、表示される caption からは `%%名前%%` が取り除かれます。
+
+Notion で caption に
+
+```text
+%%large%% 夕焼けの海
+```
+
+と書くと、次のように描画されます。
+
+```html
+<div class="rotion-image rotion-image-opt-large">
+  <div class="rotion-image-area">
+    <img class="rotion-image-img rotion-image-ratio-landscape" src="..." alt="" />
+  </div>
+  <div class="rotion-image-caption">夕焼けの海</div>
+</div>
+```
+
+スタイルは利用する側のCSSで指定します。
+
+```css
+.rotion-image-opt-large .rotion-image-img {
+  width: 120%;
+}
+```
+
+- 名前に使えるのは英数字と `_` `-` です。`50%% off` のような文章はそのまま表示されます。
+- `%%large%%%%rounded%%` のように複数指定できます。
+- `%%名前%%` 全体を同じ書式で書いてください。一部だけ太字にするなどすると Notion 側で分割され、class指定として読み取られません。
