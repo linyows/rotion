@@ -65,3 +65,21 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const WithCaptionClass: Story = {
+  args: {
+    block: {
+      ...block,
+      image: {
+        ...block.image,
+        caption: [
+          {
+            ...block.image.caption[0],
+            text: { content: '%%large%% Beautiful beach', link: null },
+            plain_text: '%%large%% Beautiful beach',
+          },
+        ],
+      },
+    },
+  },
+}

@@ -200,3 +200,37 @@ export function splitEquationLines(expression: string): string[] {
   const trimmed = lines.map((v) => v.trim()).filter((v) => v !== '')
   return trimmed.length === 0 ? [expression] : trimmed
 }
+
+// A caption can carry class suffixes written as `%%name%%`, such as
+// `%%large%% A beach`, so that the page in Notion decides how an image is
+// shown while the styles stay with the user. The suffixes are taken out of the
+// caption and returned, and items left empty by it are dropped.
+const captionClassPattern = /%%([A-Za-z0-9_-]+)%%[ \t]*/g
+
+export function extractCaptionClasses(caption: RichTextItemResponse[]): {
+  classes: string[]
+  caption: RichTextItemResponse[]
+} {
+  const classes: string[] = []
+  const rest: RichTextItemResponse[] = []
+
+  for (const item of caption) {
+    if (item.type !== 'text') {
+      rest.push(item)
+      continue
+    }
+    const strip = (s: string) => s.replace(captionClassPattern, '')
+    for (const m of item.text.content.matchAll(captionClassPattern)) {
+      if (!classes.includes(m[1])) classes.push(m[1])
+    }
+    const content = strip(item.text.content)
+    if (content === item.text.content) {
+      rest.push(item)
+      continue
+    }
+    if (content === '') continue
+    rest.push({ ...item, text: { ...item.text, content }, plain_text: strip(item.plain_text) })
+  }
+
+  return { classes, caption: rest }
+}
