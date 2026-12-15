@@ -1,7 +1,7 @@
 import { test } from 'uvu'
 import * as assert from 'uvu/assert'
 import type { RichTextItemResponse } from '../../exporter/index.js'
-import { joinRichTextContent, splitEquationLines } from './lib.js'
+import { extractCaptionClasses, joinRichTextContent, splitEquationLines } from './lib.js'
 
 const text = (content: string): RichTextItemResponse => ({
   type: 'text',
@@ -71,4 +71,28 @@ test('splitEquationLines does not count an escaped brace as a group', () => {
   assert.equal(splitEquationLines('\\{ a \\} \\\\ b'), ['\\{ a \\}', 'b'])
 })
 
+test('extractCaptionClasses takes class suffixes out of a caption', () => {
+  const { classes, caption } = extractCaptionClasses([text('%%large%% A beach')])
+  assert.equal(classes, ['large'])
+  assert.is(caption.length, 1)
+  assert.is(caption[0].plain_text, 'A beach')
+  assert.is('text' in caption[0] && caption[0].text.content, 'A beach')
+})
+
+test('extractCaptionClasses takes several suffixes and drops emptied items', () => {
+  const { classes, caption } = extractCaptionClasses([text('%%large%%%%rounded%%'), text('A beach %%large%%')])
+  assert.equal(classes, ['large', 'rounded'])
+  assert.equal(
+    caption.map((v) => v.plain_text),
+    ['A beach '],
+  )
+})
+
+test('extractCaptionClasses keeps a caption without suffixes as it is', () => {
+  const items = [text('50%% off'), text('%%not a class%%')]
+  const { classes, caption } = extractCaptionClasses(items)
+  assert.equal(classes, [])
+  assert.is(caption[0], items[0])
+  assert.is(caption[1], items[1])
+})
 test.run()
